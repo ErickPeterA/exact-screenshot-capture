@@ -3,16 +3,19 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Wordmark } from "@/components/brand/Wordmark";
 import { Button } from "@/components/ui/button";
-import { JourneyBoard } from "@/components/journey/JourneyBoard";
+import {
+  JourneyBoard,
+  type ActorDirection,
+  type MapPoint,
+} from "@/components/journey/JourneyBoard";
 import { QuestionCard } from "@/components/journey/QuestionCard";
 import {
   DiscoveryBackpack,
   DiscoveryModal,
   type Discovery,
 } from "@/components/journey/DiscoveryLayer";
-import { NODE_BY_CODE, ORDERED_NODES, RESULT_NODE, TERRITORY_BY_CODE } from "@/journey/nodes";
+import { NODE_BY_CODE, RESULT_NODE, TERRITORY_BY_CODE } from "@/journey/nodes";
 import { SERVICE_BY_CODE } from "@/journey/services";
 import { calculateJourneyProgress } from "@/journey/engine";
 import { answerQuestionFn, getJourneyStateFn, trackEventFn } from "@/lib/journey.functions";
@@ -39,8 +42,35 @@ export const Route = createFileRoute("/jornada/$sessionId")({
 });
 
 type State = Awaited<ReturnType<typeof getJourneyStateFn>>;
-const BOARD_NODE_CODES = [...ORDERED_NODES.map((node) => node.code), RESULT_NODE];
+type VisualTerritory =
+  "START" | "GOVERNANCE" | "STRATEGY" | "PROCESS" | "PEOPLE" | "FINANCE" | "RESULT";
 
+// Coordenadas percentuais levantadas sobre os eixos das ruas do SVG (viewBox 1440 x 936).
+// Cada destino termina na calçada/entrada, nunca no centro do prédio.
+const MAP_ENTRANCES: Record<VisualTerritory, MapPoint> = {
+  START: { x: 49.8, y: 39.2 },
+  GOVERNANCE: { x: 49.8, y: 39.2 },
+  STRATEGY: { x: 30.5, y: 51.1 },
+  PROCESS: { x: 69.8, y: 49.3 },
+  PEOPLE: { x: 66.8, y: 62.2 },
+  FINANCE: { x: 43.8, y: 64.2 },
+  RESULT: { x: 53.5, y: 68.8 },
+};
+
+const ROAD_HUB: MapPoint = { x: 50.2, y: 53.3 };
+const ROAD_ROUTES: Record<VisualTerritory, MapPoint[]> = {
+  START: [MAP_ENTRANCES.START, { x: 49.8, y: 45.2 }, ROAD_HUB],
+  GOVERNANCE: [MAP_ENTRANCES.GOVERNANCE, { x: 49.8, y: 45.2 }, ROAD_HUB],
+  STRATEGY: [MAP_ENTRANCES.STRATEGY, { x: 37.5, y: 47.5 }, ROAD_HUB],
+  PROCESS: [MAP_ENTRANCES.PROCESS, { x: 62.2, y: 45.5 }, ROAD_HUB],
+  PEOPLE: [MAP_ENTRANCES.PEOPLE, { x: 59.5, y: 59.8 }, ROAD_HUB],
+  FINANCE: [MAP_ENTRANCES.FINANCE, { x: 47.5, y: 60.1 }, ROAD_HUB],
+  RESULT: [MAP_ENTRANCES.RESULT, { x: 50.2, y: 64.8 }, ROAD_HUB],
+};
+
+const WALK_MS_PER_PERCENT = 54;
+const INITIAL_MAP_PAUSE_MS = 2000;
+const BUILDING_PAUSE_MS = 1000;
 function JourneyPage() {
   const { sessionId } = Route.useParams();
   const getState = useServerFn(getJourneyStateFn);
@@ -97,18 +127,27 @@ export function JourneyExperience({
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [backpack, setBackpack] = useState<Discovery[]>([]);
   const [visualNodeCode, setVisualNodeCode] = useState<string | null>(null);
+  const [actorPosition, setActorPosition] = useState<MapPoint>(MAP_ENTRANCES.START);
+  const [actorDirection, setActorDirection] = useState<ActorDirection>("down");
+  const [actorTransitionMs, setActorTransitionMs] = useState(0);
+  const [actorEntering, setActorEntering] = useState(false);
+  const [showActorLocator, setShowActorLocator] = useState(true);
+  const [celebrating, setCelebrating] = useState(false);
   const [focusedNodeCode, setFocusedNodeCode] = useState<string | null>(null);
-  const [questionOpen, setQuestionOpen] = useState(true);
+  const [questionOpen, setQuestionOpen] = useState(false);
   const [actorWalking, setActorWalking] = useState(false);
   const shownTerritories = useRef<Set<string>>(new Set());
   const discoveryRef = useRef<Discovery | null>(null);
   const pendingResult = useRef(false);
   const movementTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const animationRun = useRef(0);
+  const actorTerritory = useRef<VisualTerritory>("START");
 
   const [state, setState] = useState<State | null>(initialState);
   const current = state ?? initialState;
 
   const clearMovementTimers = useCallback(() => {
+    animationRun.current += 1;
     movementTimers.current.forEach((timer) => clearTimeout(timer));
     movementTimers.current = [];
   }, []);
@@ -121,38 +160,81 @@ export function JourneyExperience({
   const animateToBoardNode = useCallback(
     (targetCode: string, onArrive: () => void) => {
       clearMovementTimers();
+      const run = animationRun.current;
+      const fromTerritory = actorTerritory.current;
+      const toTerritory = territoryForNode(targetCode);
 
-      const fromCode = visualNodeCode ?? current?.currentNode ?? targetCode;
-      const fromIndex = BOARD_NODE_CODES.indexOf(fromCode);
-      const toIndex = BOARD_NODE_CODES.indexOf(targetCode);
+      const samePhysicalBuilding =
+        fromTerritory === toTerritory ||
+        ((fromTerritory === "START" || fromTerritory === "GOVERNANCE") &&
+          (toTerritory === "START" || toTerritory === "GOVERNANCE"));
 
-      if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) {
+      if (samePhysicalBuilding) {
+        actorTerritory.current = toTerritory;
+        setActorPosition(MAP_ENTRANCES[toTerritory]);
         setVisualNodeCode(targetCode);
         setActorWalking(false);
-        scheduleMovementTimer(onArrive, 180);
+        scheduleMovementTimer(onArrive, 80);
+        return;
+      }
+      const fromRoad = ROAD_ROUTES[fromTerritory];
+      const toRoad = ROAD_ROUTES[toTerritory];
+      const route = [...fromRoad.slice(1), ...toRoad.slice(0, -1).reverse()];
+      let previous = MAP_ENTRANCES[fromTerritory];
+      let elapsed = 50;
+      setActorWalking(true);
+      setShowActorLocator(false);
+      route.forEach((point) => {
+        const duration = Math.max(
+          180,
+          Math.hypot(point.x - previous.x, point.y - previous.y) * WALK_MS_PER_PERCENT,
+        );
+        const direction = directionBetween(previous, point);
+        scheduleMovementTimer(() => {
+          if (animationRun.current !== run) return;
+          setActorDirection(direction);
+          setActorTransitionMs(duration);
+          setActorPosition(point);
+        }, elapsed);
+        elapsed += duration;
+        previous = point;
+      });
+      scheduleMovementTimer(() => {
+        if (animationRun.current !== run) return;
+        setActorEntering(true);
+        setActorWalking(false);
+        setVisualNodeCode(targetCode);
+        actorTerritory.current = toTerritory;
+      }, elapsed + 40);
+      scheduleMovementTimer(() => {
+        if (animationRun.current !== run) return;
+        setActorEntering(false);
+        onArrive();
+      }, elapsed + BUILDING_PAUSE_MS);
+    },
+    [clearMovementTimers, scheduleMovementTimer],
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const initialTarget = initialState.currentNode ?? RESULT_NODE;
+      const initialTargetTerritory = territoryForNode(initialTarget);
+
+      // START e GOVERNANCE compartilham o prédio inicial. Não existe caminhada
+      // artificial ao abrir uma jornada nova ou retomada nesse ponto.
+      if (initialTargetTerritory === "START" || initialTargetTerritory === "GOVERNANCE") {
+        actorTerritory.current = initialTargetTerritory;
+        setActorPosition(MAP_ENTRANCES.GOVERNANCE);
+        setVisualNodeCode(initialTarget);
+        setQuestionOpen(true);
         return;
       }
 
-      const direction = toIndex > fromIndex ? 1 : -1;
-      const path = Array.from(
-        { length: Math.abs(toIndex - fromIndex) },
-        (_, index) => fromIndex + direction * (index + 1),
-      );
-      const totalDuration = Math.min(900, Math.max(500, 450 + path.length * 55));
-      const stepDuration = totalDuration / path.length;
+      animateToBoardNode(initialTarget, () => setQuestionOpen(true));
+    }, INITIAL_MAP_PAUSE_MS);
 
-      setActorWalking(true);
-      path.forEach((boardIndex, index) => {
-        scheduleMovementTimer(
-          () => setVisualNodeCode(BOARD_NODE_CODES[boardIndex] ?? targetCode),
-          Math.round(stepDuration * (index + 1)),
-        );
-      });
-      scheduleMovementTimer(() => setActorWalking(false), totalDuration + 40);
-      scheduleMovementTimer(onArrive, totalDuration + 180);
-    },
-    [clearMovementTimers, current?.currentNode, scheduleMovementTimer, visualNodeCode],
-  );
+    return () => clearTimeout(timer);
+  }, [animateToBoardNode, initialState.currentNode]);
 
   useEffect(() => {
     return () => clearMovementTimers();
@@ -211,7 +293,8 @@ export function JourneyExperience({
         setFocusedNodeCode(null);
         if (completed) {
           pendingResult.current = true;
-          if (!discoveryRef.current) goToResult();
+          setCelebrating(true);
+          if (!discoveryRef.current) scheduleMovementTimer(goToResult, 1700);
           return;
         }
         setQuestionOpen(true);
@@ -236,9 +319,9 @@ export function JourneyExperience({
   const territory = node ? TERRITORY_BY_CODE[node.territory] : null;
 
   useEffect(() => {
-    if (!nodeCode || actorWalking || !questionOpen) return;
-    setVisualNodeCode(nodeCode);
-  }, [actorWalking, nodeCode, questionOpen]);
+    const timer = setTimeout(() => setShowActorLocator(false), 4200);
+    return () => clearTimeout(timer);
+  }, []);
 
   const answeredIndex = current?.path.indexOf(nodeCode ?? "") ?? -1;
   const previousNode = answeredIndex > 0 ? (current?.path[answeredIndex - 1] ?? null) : null;
@@ -262,19 +345,16 @@ export function JourneyExperience({
   const progress = calculateJourneyProgress(totalAnswered, Boolean(current.completed));
 
   return (
-    <main className="flex h-svh flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-border bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Wordmark />
-          <DiscoveryBackpack discoveries={backpack} />
-        </div>
-        <div className="h-1 w-full bg-secondary" aria-hidden>
-          <div
-            className="h-full bg-primary transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </header>
+    <main className="relative flex h-svh flex-col overflow-hidden bg-[#f8fbfe]">
+      <div className="absolute right-[4.5%] top-[9.5%] z-20">
+        <DiscoveryBackpack discoveries={backpack} />
+      </div>
+      <div className="absolute inset-x-0 top-0 z-20 h-1 bg-transparent" aria-hidden>
+        <div
+          className="h-full bg-primary transition-all duration-500"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
 
       <div className="min-h-0 flex-1">
         <JourneyBoard
@@ -283,6 +363,12 @@ export function JourneyExperience({
           answeredNodeCodes={answeredNodeCodes}
           modalOpen={questionOpen}
           actorWalking={actorWalking}
+          actorPosition={actorPosition}
+          actorDirection={actorDirection}
+          actorEntering={actorEntering}
+          showActorLocator={showActorLocator}
+          actorTransitionMs={actorTransitionMs}
+          celebrating={celebrating}
         >
           <div className="flex h-full min-h-0 flex-col">
             <div className="min-h-0 flex-1">
@@ -308,6 +394,9 @@ export function JourneyExperience({
                   clearMovementTimers();
                   setFocusedNodeCode(null);
                   setActorWalking(false);
+                  const previousTerritory = territoryForNode(previousNode);
+                  actorTerritory.current = previousTerritory;
+                  setActorPosition(MAP_ENTRANCES[previousTerritory]);
                   setVisualNodeCode(previousNode);
                   setQuestionOpen(true);
                   setOverride(previousNode);
@@ -323,6 +412,9 @@ export function JourneyExperience({
                     clearMovementTimers();
                     setFocusedNodeCode(null);
                     setActorWalking(false);
+                    const currentTerritory = territoryForNode(current?.currentNode);
+                    actorTerritory.current = currentTerritory;
+                    setActorPosition(MAP_ENTRANCES[currentTerritory]);
                     setVisualNodeCode(current?.currentNode ?? null);
                     setQuestionOpen(true);
                     setOverride(null);
@@ -341,11 +433,23 @@ export function JourneyExperience({
         onClose={() => {
           discoveryRef.current = null;
           setDiscovery(null);
-          if (pendingResult.current) goToResult();
+          if (pendingResult.current) scheduleMovementTimer(goToResult, celebrating ? 850 : 0);
         }}
       />
     </main>
   );
+}
+
+function territoryForNode(nodeCode: string | null | undefined): VisualTerritory {
+  if (!nodeCode || nodeCode === RESULT_NODE) return "RESULT";
+  return (NODE_BY_CODE[nodeCode]?.territory ?? "START") as VisualTerritory;
+}
+
+function directionBetween(from: MapPoint, to: MapPoint): ActorDirection {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "left" : "right";
+  return dy < 0 ? "up" : "down";
 }
 
 function CenterMessage({ text, children }: { text: string; children?: React.ReactNode }) {

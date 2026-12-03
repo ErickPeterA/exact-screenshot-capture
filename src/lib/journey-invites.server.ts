@@ -369,7 +369,7 @@ export async function startJourneyInvite(
      )
      INSERT INTO journey_sessions
        (name, company, journey_version, status, current_node, journey_invite_id)
-     SELECT $2, $3, $6, 'started', 'START-01', id
+     SELECT $2, $3, $6, 'started', 'GOV-01', id
        FROM active_invite
      ON CONFLICT (journey_invite_id) WHERE journey_invite_id IS NOT NULL
      DO UPDATE SET name = EXCLUDED.name, company = EXCLUDED.company

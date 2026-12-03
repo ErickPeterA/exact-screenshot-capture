@@ -67,7 +67,7 @@ export async function logEvent(
 
 export async function createSession(name: string, company: string) {
   const { rows } = await query<{ id: string }>(
-    "INSERT INTO journey_sessions (name,company,journey_version,status,current_node) VALUES ($1,$2,$3,'started','START-01') RETURNING id",
+    "INSERT INTO journey_sessions (name,company,journey_version,status,current_node) VALUES ($1,$2,$3,'started','GOV-01') RETURNING id",
     [name, company, JOURNEY_VERSION],
   );
   const id = rows[0]!.id;

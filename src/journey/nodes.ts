@@ -92,7 +92,7 @@ export interface JourneyNode {
 }
 
 export const RESULT_NODE = "RESULT";
-export const FIRST_NODE = "START-01";
+export const FIRST_NODE = "GOV-01";
 
 export const NODES: JourneyNode[] = [
   // ── Ponto de partida ────────────────────────────────────────
@@ -285,7 +285,7 @@ export const NODES: JourneyNode[] = [
     territory: "STRATEGY",
     dimension: "STRATEGY",
     maturityBearing: true,
-    next: "GOV-01",
+    next: "PROC-01",
     structuredPoint: "Regras e critérios comerciais formalizados",
     question:
       "Metas, descontos, negociações, comissões, premiações, alçadas e critérios comerciais estão formalizados e compreendidos?",
@@ -841,7 +841,7 @@ export const NODES: JourneyNode[] = [
       "Pelo porte, complexidade e número de sócios ou lideranças, faz sentido manter uma rotina formal de governança para analisar resultados e tomar decisões?",
     options: [
       { code: "SIM", label: "Sim", tags: ["gov:applicable"], next: "GOV-03" },
-      { code: "NAO", label: "Não / Não se aplica", next: "PROC-01" },
+      { code: "NAO", label: "Não / Não se aplica", next: "STR-01" },
     ],
   },
   {
@@ -866,7 +866,7 @@ export const NODES: JourneyNode[] = [
         maturity: 60,
         scores: { SRV_EST_CONSELHO_ESTRUTURA: 2 },
         tags: ["gov:not_structured"],
-        next: "PROC-01",
+        next: "STR-01",
       },
       {
         code: "NAO",
@@ -874,7 +874,7 @@ export const NODES: JourneyNode[] = [
         maturity: 20,
         scores: { SRV_EST_CONSELHO_ESTRUTURA: 3 },
         tags: ["gov:not_structured"],
-        next: "PROC-01",
+        next: "STR-01",
       },
     ],
   },
@@ -883,7 +883,7 @@ export const NODES: JourneyNode[] = [
     territory: "GOVERNANCE",
     dimension: "STRATEGY",
     maturityBearing: false,
-    next: "PROC-01",
+    next: "STR-01",
     question:
       "Com o conselho ou reunião de gestão já estruturado, faria sentido contar com visão externa, análise crítica e facilitação especializada nas decisões?",
     options: [

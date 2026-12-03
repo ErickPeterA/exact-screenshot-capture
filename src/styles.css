@@ -230,44 +230,459 @@
   animation: glow-pulse 1.6s ease-out 2;
 }
 
-.journey-snake-board {
-  background-image:
-    linear-gradient(90deg, oklch(0.27 0.072 262 / 0.06) 1px, transparent 1px),
-    linear-gradient(0deg, oklch(0.27 0.072 262 / 0.05) 1px, transparent 1px),
-    linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 54%, oklch(0.96 0.025 160) 100%);
-  background-size:
-    28px 28px,
-    28px 28px,
-    100% 100%;
+.journey-city {
+  background:
+    radial-gradient(circle at 50% 45%, oklch(0.98 0.015 158) 0 8%, transparent 22%),
+    linear-gradient(135deg, oklch(0.965 0.018 240), oklch(0.94 0.035 155));
+  isolation: isolate;
 }
 
-.journey-snake-board::before {
+.journey-figma-map {
+  container-type: inline-size;
+}
+
+.figma-subtitle-mask {
+  position: absolute;
+  z-index: 15;
+  left: 36.3%;
+  top: 4.25%;
+  width: 28.5%;
+  height: 4%;
+  background: #f8fbfe;
+}
+
+.figma-location-mask {
+  position: absolute;
+  z-index: 15;
+  right: 3.9%;
+  top: 8.55%;
+  width: 14.5%;
+  height: 3.5%;
+  background: #f8fbfe;
+}
+
+.figma-current-area {
+  position: absolute;
+  z-index: 16;
+  right: 4.4%;
+  top: 4.65%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 15%;
+  justify-content: flex-end;
+  padding: 3px 5px;
+  background: #f8fbfe;
+  color: #142238;
+  font-size: clamp(8px, 0.9vw, 13px);
+  font-weight: 600;
+}
+
+.figma-current-area span {
+  width: clamp(6px, 0.65vw, 10px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: #1687d9;
+}
+
+.figma-district-card {
+  position: absolute;
+  z-index: 16;
+  width: 10%;
+  min-width: 72px;
+  padding: clamp(4px, 0.72vw, 10px);
+  border: 1px solid color-mix(in srgb, var(--district-color) 38%, transparent);
+  border-radius: clamp(6px, 0.75vw, 11px);
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 8px 20px rgb(16 35 63 / 8%);
+}
+
+.figma-district-card > div:first-child {
+  gap: clamp(3px, 0.45vw, 6px);
+}
+
+.figma-district-card > div:first-child > span {
+  width: clamp(5px, 0.55vw, 8px);
+  height: clamp(5px, 0.55vw, 8px);
+}
+
+.figma-district-card p:first-child {
+  font-size: clamp(5px, 0.48vw, 7px);
+}
+
+.figma-district-card p:last-child {
+  font-size: clamp(7px, 0.78vw, 11px);
+}
+
+.figma-district-card > div:last-child {
+  margin-top: clamp(3px, 0.38vw, 5px);
+  height: clamp(2px, 0.3vw, 4px);
+}
+
+.figma-building-state {
+  position: absolute;
+  z-index: 14;
+  left: var(--building-left);
+  top: var(--building-top);
+  width: clamp(34px, 5.2%, 76px);
+  aspect-ratio: 1.25;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-1deg);
+}
+
+.figma-building-state.is-current {
+  border-color: color-mix(in srgb, var(--district-color) 72%, white);
+  box-shadow:
+    0 0 5px color-mix(in srgb, var(--district-color) 70%, transparent),
+    0 0 13px color-mix(in srgb, var(--district-color) 38%, transparent);
+  animation: building-current-glow 1.8s ease-in-out infinite;
+}
+
+.figma-building-check {
+  position: absolute !important;
+  right: -5px;
+  top: -6px;
+  display: grid !important;
+  width: clamp(11px, 1.3vw, 18px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid white;
+  background: #20a47a;
+  color: white;
+  font: 700 clamp(7px, 0.8vw, 11px)/1 monospace;
+  box-shadow: 1px 2px 0 rgb(16 35 63 / 22%);
+  image-rendering: pixelated;
+}
+
+@keyframes building-current-glow {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.figma-district-card.is-current {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--district-color) 22%, transparent),
+    0 10px 24px rgb(16 35 63 / 14%);
+}
+
+.figma-entrepreneur {
+  --figma-actor-origin-x: 6.9%;
+  --figma-actor-origin-y: 18.4%;
+  clip-path: inset(13.3% 90.5% 76.2% 4.25%);
+  transform: translate(
+    calc(var(--actor-desktop-x) - var(--figma-actor-origin-x)),
+    calc(var(--actor-desktop-y) - var(--figma-actor-origin-y))
+  );
+  transition: transform 680ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+.figma-entrepreneur.is-walking img {
+  animation: figma-actor-step 360ms ease-in-out infinite alternate;
+}
+
+@keyframes figma-actor-step {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -0.6%;
+  }
+}
+
+.journey-city::after {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   content: "";
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent 8px,
-    oklch(0.27 0.072 262 / 0.025) 9px
+  background-image:
+    linear-gradient(
+      30deg,
+      oklch(0.27 0.072 262 / 0.025) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      oklch(0.27 0.072 262 / 0.025) 87.5%
+    ),
+    linear-gradient(
+      150deg,
+      oklch(0.27 0.072 262 / 0.025) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      oklch(0.27 0.072 262 / 0.025) 87.5%
+    );
+  background-size: 32px 56px;
+}
+
+.city-skyline {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  opacity: 0.2;
+  background: linear-gradient(to bottom, oklch(0.78 0.055 245 / 0.6), transparent);
+  clip-path: polygon(
+    0 76%,
+    5% 76%,
+    5% 34%,
+    10% 34%,
+    10% 65%,
+    16% 65%,
+    16% 18%,
+    21% 18%,
+    21% 70%,
+    28% 70%,
+    28% 42%,
+    34% 42%,
+    34% 76%,
+    42% 76%,
+    42% 25%,
+    48% 25%,
+    48% 63%,
+    56% 63%,
+    56% 10%,
+    62% 10%,
+    62% 71%,
+    70% 71%,
+    70% 38%,
+    77% 38%,
+    77% 68%,
+    84% 68%,
+    84% 22%,
+    91% 22%,
+    91% 76%,
+    100% 76%,
+    100% 100%,
+    0 100%
   );
-  mix-blend-mode: multiply;
 }
 
-.journey-snake-grid {
+.city-block {
+  position: absolute;
+  z-index: 0;
+  border: 1px solid oklch(0.8 0.025 245 / 0.7);
+  border-radius: 28px;
+  background: oklch(0.98 0.01 250 / 0.72);
+  box-shadow: 0 16px 40px oklch(0.27 0.072 262 / 0.08);
+  transform: rotate(-8deg) skew(-3deg);
+}
+
+.city-block-one {
+  width: 30%;
+  height: 34%;
+  left: 9%;
+  top: 10%;
+}
+.city-block-two {
+  width: 29%;
+  height: 36%;
+  right: 8%;
+  top: 12%;
+  transform: rotate(8deg) skew(3deg);
+}
+.city-block-three {
+  width: 52%;
+  height: 31%;
+  left: 23%;
+  bottom: 7%;
+  transform: rotate(2deg);
+}
+
+.city-roundabout {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  z-index: 3;
+  width: 10%;
+  aspect-ratio: 1;
+  border: 7px solid oklch(0.96 0.012 250);
+  border-radius: 999px;
+  background: oklch(0.37 0.045 260);
+  box-shadow: 0 7px 16px oklch(0.27 0.072 262 / 0.2);
+  transform: translate(-50%, -50%);
+}
+
+.city-roundabout span {
+  position: absolute;
+  inset: 18%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 40% 35%, oklch(0.72 0.13 145), oklch(0.48 0.11 145));
+}
+
+.city-district {
+  left: var(--district-mobile-x);
+  top: var(--district-mobile-y);
+  width: clamp(116px, 35vw, 154px);
+  transition:
+    opacity 300ms ease,
+    filter 300ms ease,
+    transform 300ms ease;
+}
+
+.city-district.is-pending {
+  opacity: 1;
+  filter: none;
+}
+.city-district.is-current {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.city-building-shell {
+  position: relative;
+  border: 1px solid oklch(1 0 0 / 0.82);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 13px 26px -15px oklch(0.27 0.072 262 / 0.55);
+}
+
+.city-district.is-current .city-building-shell {
+  box-shadow: 0 18px 34px -13px oklch(0.27 0.072 262 / 0.5);
+}
+
+.city-building {
+  position: relative;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 9px 9px 5px 5px;
+  background: linear-gradient(110deg, oklch(0.98 0.01 250) 0 24%, oklch(0.89 0.02 250) 24% 100%);
+  box-shadow: inset 0 -5px 0 oklch(0.27 0.072 262 / 0.12);
+}
+
+.city-building-accent {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 13px;
+  opacity: 0.95;
+}
+.city-building-roof {
+  position: absolute;
+  left: 7%;
+  top: 5px;
+  width: 86%;
+  height: 9px;
+  border: 2px solid oklch(1 0 0 / 0.75);
+  border-radius: 3px;
+}
+.city-building-windows {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 21px;
+  height: 17px;
+  background: repeating-linear-gradient(90deg, oklch(0.4 0.1 235) 0 13px, transparent 13px 19px);
+  opacity: 0.78;
+}
+.city-building-door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 17px;
+  height: 19px;
+  border: 3px solid oklch(0.98 0.01 250);
+  border-bottom: 0;
+  background: oklch(0.27 0.072 262);
+  transform: translateX(-50%);
+}
+.city-building-governance {
+  height: 60px;
+  clip-path: polygon(8% 18%, 50% 0, 92% 18%, 92% 100%, 8% 100%);
+}
+.city-building-process .city-building-roof {
+  width: 38%;
+}
+.city-building-process::after {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 10px;
+  height: 24px;
+  content: "";
+  background: oklch(0.42 0.06 255);
+}
+.city-building-people {
+  border-radius: 22px 22px 5px 5px;
+}
+.city-building-finance {
+  height: 58px;
+}
+.city-building-result {
+  background: linear-gradient(110deg, oklch(0.96 0.015 250), oklch(0.78 0.055 245));
+}
+.city-building-start {
+  height: 54px;
+  margin-top: 0;
+  border-radius: 16px 16px 5px 5px;
+  background: linear-gradient(110deg, #18345b 0 24%, #10233f 24% 100%);
+}
+
+.city-building-strategy {
+  background: linear-gradient(110deg, #36aaf0 0 24%, #1687d9 24% 100%);
+}
+
+.city-building-governance {
+  background: linear-gradient(110deg, #294a76 0 24%, #10233f 24% 100%);
+}
+
+.city-building-process {
+  background: linear-gradient(110deg, #ffd464 0 24%, #f5b82e 24% 100%);
+}
+
+.city-building-people {
+  background: linear-gradient(110deg, #f58ab2 0 24%, #e85d91 24% 100%);
+}
+
+.city-building-finance {
+  background: linear-gradient(110deg, #55c9a6 0 24%, #20a47a 24% 100%);
+}
+
+.city-building-result {
+  background: linear-gradient(110deg, #34577f 0 24%, #10233f 24% 100%);
+}
+
+.city-building-strategy .city-building-windows,
+.city-building-governance .city-building-windows,
+.city-building-process .city-building-windows,
+.city-building-people .city-building-windows,
+.city-building-finance .city-building-windows,
+.city-building-result .city-building-windows,
+.city-building-start .city-building-windows {
+  background: repeating-linear-gradient(90deg, #eaf8ff 0 13px, transparent 13px 19px);
+  opacity: 0.88;
+}
+
+.city-district-label {
+  position: relative;
+  z-index: 2;
+  margin-top: -3px;
+  border-radius: 9px;
+  background: oklch(1 0 0 / 0.92);
+  padding: 6px 7px;
+  box-shadow: 0 6px 16px -12px oklch(0.27 0.072 262 / 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.city-current-pin {
+  position: absolute;
+  right: -8px;
+  top: -9px;
   display: grid;
-  grid-template-columns: repeat(var(--board-mobile-columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--board-mobile-rows), minmax(44px, 1fr));
-  gap: 0.45rem;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 999px;
+  color: white;
+  background: var(--navy);
+  box-shadow: 0 7px 16px oklch(0.27 0.072 262 / 0.28);
+  animation: city-pin-pulse 1.8s ease-in-out infinite;
 }
 
-.journey-snake-tile {
-  grid-column: var(--mobile-column);
-  grid-row: var(--mobile-row);
-  box-shadow:
-    inset 0 -3px 0 oklch(0.27 0.072 262 / 0.1),
-    0 8px 18px -14px oklch(0.27 0.072 262 / 0.38);
+@keyframes city-pin-pulse {
+  50% {
+    transform: translateY(-4px);
+    box-shadow: 0 11px 20px oklch(0.27 0.072 262 / 0.34);
+  }
 }
 
 .journey-question-modal {
@@ -290,8 +705,10 @@
   transform: translate(-50%, -78%);
   image-rendering: pixelated;
   transition:
-    left 90ms linear,
-    top 90ms linear;
+    left var(--actor-transition-ms) linear,
+    top var(--actor-transition-ms) linear,
+    opacity 320ms ease,
+    scale 420ms ease;
 }
 
 .pixel-entrepreneur span {
@@ -361,7 +778,85 @@
   bottom: 0;
   width: 26px;
   height: 5px;
-  background: oklch(0.27 0.072 262 / 0.17);
+  border-radius: 50%;
+  background: oklch(0.27 0.072 262 / 0.22);
+  filter: blur(1px);
+}
+
+.pixel-locator {
+  left: 11px;
+  top: -21px;
+  z-index: 4;
+  width: 16px;
+  height: 13px;
+  opacity: 1;
+  background: #1687d9;
+  clip-path: polygon(25% 0, 75% 0, 75% 42%, 100% 42%, 50% 100%, 0 42%, 25% 42%);
+  filter: drop-shadow(1px 2px 0 white);
+  animation: pixel-locator-bob 900ms steps(4, end) infinite;
+  transition:
+    opacity 350ms ease,
+    translate 350ms ease;
+}
+
+.pixel-locator.is-hidden {
+  opacity: 0;
+  translate: 0 -5px;
+}
+
+.finish-confetti {
+  position: absolute;
+  z-index: 29;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.finish-confetti span {
+  position: absolute;
+  top: 66%;
+  width: clamp(4px, 0.55vw, 8px);
+  height: clamp(3px, 0.38vw, 6px);
+  opacity: 0;
+  background: var(--confetti-color);
+  image-rendering: pixelated;
+  animation: finish-confetti-burst var(--confetti-duration) steps(9, end) var(--confetti-delay) both;
+}
+
+@keyframes finish-confetti-burst {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  35% {
+    opacity: 1;
+    translate: var(--confetti-drift) -110px;
+    rotate: 180deg;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--confetti-drift-end) 50px;
+    rotate: 540deg;
+  }
+}
+
+.pixel-entrepreneur.is-facing-left .pixel-body,
+.pixel-entrepreneur.is-facing-left .pixel-head,
+.pixel-entrepreneur.is-facing-left .pixel-tie,
+.pixel-entrepreneur.is-facing-left .pixel-leg,
+.pixel-entrepreneur.is-facing-left .pixel-case {
+  transform: scaleX(-1);
+}
+
+.pixel-entrepreneur.is-facing-left .pixel-case {
+  left: 1px;
+}
+
+.pixel-entrepreneur.is-entering {
+  opacity: 0;
+  scale: 0.72;
+  transform-origin: 50% 100%;
 }
 
 .pixel-entrepreneur.is-idle {
@@ -414,16 +909,32 @@
   }
 }
 
+@keyframes pixel-locator-bob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
 @media (min-width: 768px) {
-  .journey-snake-grid {
-    grid-template-columns: repeat(var(--board-desktop-columns), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--board-desktop-rows), minmax(76px, 1fr));
-    gap: 0.65rem;
+  .city-district {
+    left: var(--district-x);
+    top: var(--district-y);
+    width: clamp(160px, 18vw, 220px);
   }
 
-  .journey-snake-tile {
-    grid-column: var(--desktop-column);
-    grid-row: var(--desktop-row);
+  .city-building {
+    height: clamp(64px, 10vh, 88px);
+  }
+  .city-building-governance,
+  .city-building-finance {
+    height: clamp(70px, 11vh, 96px);
+  }
+  .city-building-start {
+    height: clamp(64px, 10vh, 88px);
+    margin-top: 0;
+  }
+  .city-district-label {
+    padding: 8px 9px;
   }
 
   .journey-question-modal {
@@ -436,8 +947,49 @@
     width: 42px;
     height: 54px;
     transition:
-      left 90ms linear,
-      top 90ms linear;
+      left var(--actor-transition-ms) linear,
+      top var(--actor-transition-ms) linear,
+      opacity 320ms ease,
+      scale 420ms ease;
+  }
+}
+
+@media (max-width: 767px) {
+  .figma-district-card {
+    min-width: 58px;
+    padding: 4px;
+  }
+
+  .figma-current-area {
+    right: 3.2%;
+    top: 4.2%;
+    max-width: 26%;
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 767px) {
+  .city-roundabout {
+    width: 18%;
+    border-width: 5px;
+  }
+  .city-block-one {
+    width: 48%;
+    height: 28%;
+    left: 2%;
+    top: 6%;
+  }
+  .city-block-two {
+    width: 46%;
+    height: 28%;
+    right: 2%;
+    top: 34%;
+  }
+  .city-block-three {
+    width: 70%;
+    height: 25%;
+    left: 15%;
+    bottom: 4%;
   }
 }
 
