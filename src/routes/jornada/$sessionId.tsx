@@ -17,7 +17,7 @@ import {
 } from "@/components/journey/DiscoveryLayer";
 import { NODE_BY_CODE, RESULT_NODE, TERRITORY_BY_CODE } from "@/journey/nodes";
 import { SERVICE_BY_CODE } from "@/journey/services";
-import { calculateJourneyProgress } from "@/journey/engine";
+import { calculateJourneyProgress, precompletedTerritories } from "@/journey/engine";
 import { answerQuestionFn, getJourneyStateFn, trackEventFn } from "@/lib/journey.functions";
 
 export const Route = createFileRoute("/jornada/$sessionId")({
@@ -349,6 +349,10 @@ export function JourneyExperience({
     () => new Set((current?.answers ?? []).map((answer) => answer.nodeCode)),
     [current?.answers],
   );
+  const precompletedDistricts = useMemo(
+    () => new Set(precompletedTerritories(current?.answers ?? [])),
+    [current?.answers],
+  );
 
   if (!node) {
     return (
@@ -380,6 +384,7 @@ export function JourneyExperience({
           currentNodeCode={focusedNodeCode ?? nodeCode}
           actorNodeCode={visualNodeCode ?? nodeCode}
           answeredNodeCodes={answeredNodeCodes}
+          precompletedDistricts={precompletedDistricts}
           modalOpen={questionOpen}
           actorWalking={actorWalking}
           actorPosition={actorPosition}

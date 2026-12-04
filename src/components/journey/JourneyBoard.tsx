@@ -99,11 +99,13 @@ export function JourneyBoard({
   actorTransitionMs = 0,
   celebrating = false,
   answeredNodeCodes,
+  precompletedDistricts,
   children,
 }: {
   currentNodeCode: string | null;
   actorNodeCode?: string | null;
   answeredNodeCodes: Set<string>;
+  precompletedDistricts: Set<string>;
   modalOpen?: boolean;
   actorWalking?: boolean;
   actorPosition?: MapPoint;
@@ -118,8 +120,13 @@ export function JourneyBoard({
   const actorDistrict = territoryForBoardNode(actorNodeCode ?? currentNodeCode);
   const resolvedActorPosition = actorPosition ?? DISTRICT_POSITIONS[actorDistrict];
   const modalPosition = DISTRICT_POSITIONS[currentDistrict];
+  const atStartingPoint = Boolean(
+    currentNodeCode && NODE_BY_CODE[currentNodeCode]?.territory === "START",
+  );
   const currentDistrictName =
-    MAP_DISTRICTS.find((district) => district.code === currentDistrict)?.name ??
+    (atStartingPoint
+      ? "Ponto de partida"
+      : MAP_DISTRICTS.find((district) => district.code === currentDistrict)?.name) ??
     "Gestão e Governança";
 
   return (
@@ -172,13 +179,23 @@ export function JourneyBoard({
           <div key={district.code}>
             <DistrictBuildingState
               district={district}
-              current={district.code === currentDistrict}
-              completed={isDistrictCompleted(district.code, currentDistrict, answeredNodeCodes)}
+              current={!atStartingPoint && district.code === currentDistrict}
+              completed={isDistrictCompleted(
+                district.code,
+                currentDistrict,
+                answeredNodeCodes,
+                precompletedDistricts,
+              )}
             />
             <DistrictProgressCard
               district={district}
-              progress={districtProgress(district.code, currentDistrict, answeredNodeCodes)}
-              current={district.code === currentDistrict}
+              progress={districtProgress(
+                district.code,
+                currentDistrict,
+                answeredNodeCodes,
+                precompletedDistricts,
+              )}
+              current={!atStartingPoint && district.code === currentDistrict}
             />
           </div>
         ))}
@@ -373,7 +390,13 @@ const DISTRICT_ORDER: DistrictCode[] = [
   "RESULT",
 ];
 
-function districtProgress(code: DistrictCode, current: DistrictCode, answered: Set<string>) {
+function districtProgress(
+  code: DistrictCode,
+  current: DistrictCode,
+  answered: Set<string>,
+  precompleted: Set<string>,
+) {
+  if (precompleted.has(code)) return 100;
   if (code === "RESULT") return current === "RESULT" ? 100 : 0;
   const codeIndex = DISTRICT_ORDER.indexOf(code);
   const currentIndex = DISTRICT_ORDER.indexOf(current);
@@ -384,7 +407,13 @@ function districtProgress(code: DistrictCode, current: DistrictCode, answered: S
   return Math.round((answeredCount / Math.max(nodes.length, 1)) * 100);
 }
 
-function isDistrictCompleted(code: DistrictCode, current: DistrictCode, answered: Set<string>) {
+function isDistrictCompleted(
+  code: DistrictCode,
+  current: DistrictCode,
+  answered: Set<string>,
+  precompleted: Set<string>,
+) {
+  if (precompleted.has(code)) return true;
   if (code === "RESULT") return false;
   const nodes = ORDERED_NODES.filter((node) => node.territory === code);
   return nodes.length > 0 && nodes.every((node) => answered.has(node.code)) && code !== current;

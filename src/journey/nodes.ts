@@ -92,10 +92,58 @@ export interface JourneyNode {
 }
 
 export const RESULT_NODE = "RESULT";
-export const FIRST_NODE = "GOV-01";
+export const FIRST_NODE = "SCREEN-STRATEGY";
 
 export const NODES: JourneyNode[] = [
   // ── Ponto de partida ────────────────────────────────────────
+  {
+    code: "SCREEN-STRATEGY",
+    territory: "START",
+    dimension: null,
+    maturityBearing: false,
+    next: "SCREEN-PROCESS",
+    question: "A estratégia, a gestão e a governança da empresa já estão estruturadas?",
+    options: [
+      { code: "SIM", label: "Sim, já estão estruturadas" },
+      { code: "NAO", label: "Não, ainda precisam evoluir" },
+    ],
+  },
+  {
+    code: "SCREEN-PROCESS",
+    territory: "START",
+    dimension: null,
+    maturityBearing: false,
+    next: "SCREEN-PEOPLE",
+    question: "Os processos da empresa já estão estruturados, documentados e funcionando bem?",
+    options: [
+      { code: "SIM", label: "Sim, já estão estruturados" },
+      { code: "NAO", label: "Não, ainda precisam evoluir" },
+    ],
+  },
+  {
+    code: "SCREEN-PEOPLE",
+    territory: "START",
+    dimension: null,
+    maturityBearing: false,
+    next: "SCREEN-FINANCE",
+    question: "A gestão de pessoas da empresa já está estruturada?",
+    options: [
+      { code: "SIM", label: "Sim, já está estruturada" },
+      { code: "NAO", label: "Não, ainda precisa evoluir" },
+    ],
+  },
+  {
+    code: "SCREEN-FINANCE",
+    territory: "START",
+    dimension: null,
+    maturityBearing: false,
+    next: "START-01",
+    question: "O financeiro da empresa já está estruturado e fornece informações confiáveis?",
+    options: [
+      { code: "SIM", label: "Sim, já está estruturado" },
+      { code: "NAO", label: "Não, ainda precisa evoluir" },
+    ],
+  },
   {
     code: "START-01",
     territory: "START",
@@ -143,7 +191,7 @@ export const NODES: JourneyNode[] = [
     territory: "START",
     dimension: null,
     maturityBearing: false,
-    next: "STR-01",
+    next: "GOV-01",
     question:
       "Você consegue apontar com clareza os principais problemas e prioridades atuais da empresa?",
     options: [

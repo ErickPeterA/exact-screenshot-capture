@@ -6,7 +6,7 @@ import {
   type JourneyResult,
   type RawAnswer,
 } from "@/journey/engine";
-import { NODE_BY_CODE } from "@/journey/nodes";
+import { FIRST_NODE, NODE_BY_CODE } from "@/journey/nodes";
 
 import type { PoolClient, QueryResultRow } from "pg";
 
@@ -67,8 +67,8 @@ export async function logEvent(
 
 export async function createSession(name: string, company: string) {
   const { rows } = await query<{ id: string }>(
-    "INSERT INTO journey_sessions (name,company,journey_version,status,current_node) VALUES ($1,$2,$3,'started','GOV-01') RETURNING id",
-    [name, company, JOURNEY_VERSION],
+    "INSERT INTO journey_sessions (name,company,journey_version,status,current_node) VALUES ($1,$2,$3,'started',$4) RETURNING id",
+    [name, company, JOURNEY_VERSION, FIRST_NODE],
   );
   const id = rows[0]!.id;
   await logEvent(id, "journey_started");

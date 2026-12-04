@@ -20,6 +20,7 @@ import {
   nextNodeFor,
   type AnswerOption,
   type JourneyNode,
+  type TerritoryCode,
 } from "./nodes";
 import { DIMENSIONS, SERVICE_BY_CODE, type DimensionCode } from "./services";
 
@@ -51,9 +52,44 @@ export function calculateJourneyProgress(answeredCount: number, completed = fals
   return Math.min(95, Math.round((answeredCount / 28) * 100));
 }
 
+const SCREENING_NODE_BY_TERRITORY: Partial<Record<TerritoryCode, string>> = {
+  STRATEGY: "SCREEN-STRATEGY",
+  GOVERNANCE: "SCREEN-STRATEGY",
+  PROCESS: "SCREEN-PROCESS",
+  PEOPLE: "SCREEN-PEOPLE",
+  FINANCE: "SCREEN-FINANCE",
+};
+
+const NEXT_TERRITORY_ENTRY: Partial<Record<TerritoryCode, string>> = {
+  GOVERNANCE: "STR-01",
+  STRATEGY: "PROC-01",
+  PROCESS: "PEO-01",
+  PEOPLE: "FIN-01",
+  FINANCE: RESULT_NODE,
+};
+
+export function precompletedTerritories(answers: RawAnswer[]): TerritoryCode[] {
+  const byNode = new Map(answers.map((answer) => [answer.nodeCode, answer.optionCode]));
+  return (Object.entries(SCREENING_NODE_BY_TERRITORY) as Array<[TerritoryCode, string]>)
+    .filter(([, screeningNode]) => byNode.get(screeningNode) === "SIM")
+    .map(([territory]) => territory);
+}
+
+function nextIncludedNode(cursor: string | null, completed: Set<TerritoryCode>) {
+  let candidate = cursor;
+  let guard = 0;
+  while (candidate && candidate !== RESULT_NODE && guard++ < 10) {
+    const territory = NODE_BY_CODE[candidate]?.territory;
+    if (!territory || !completed.has(territory)) break;
+    candidate = NEXT_TERRITORY_ENTRY[territory] ?? RESULT_NODE;
+  }
+  return candidate;
+}
+
 /** Percorre a máquina de estados a partir das respostas registradas. */
 export function resolvePath(answers: RawAnswer[]): PathState {
   const byNode = new Map(answers.map((a) => [a.nodeCode, a]));
+  const completedTerritories = new Set(precompletedTerritories(answers));
   const used = new Set<string>();
   const validAnswers: ResolvedAnswer[] = [];
   const path: string[] = [];
@@ -87,7 +123,7 @@ export function resolvePath(answers: RawAnswer[]): PathState {
     }
     used.add(cursor);
     validAnswers.push({ ...answer, node, option });
-    cursor = nextNodeFor(cursor, option.code);
+    cursor = nextIncludedNode(nextNodeFor(cursor, option.code), completedTerritories);
   }
 
   return {
@@ -116,7 +152,17 @@ export function bandFor(score: number | null): string {
 }
 
 export function scoreMaturity(answers: ResolvedAnswer[]): DimensionScore[] {
+  const precompleted = new Set(precompletedTerritories(answers));
   return DIMENSIONS.map((dim) => {
+    if (precompleted.has(dim.code)) {
+      return {
+        dimension: dim.code,
+        name: dim.name,
+        score: 100,
+        label: bandFor(100),
+        evaluatedQuestions: 0,
+      };
+    }
     const applicable = answers.filter(
       (a) =>
         a.node.maturityBearing &&
