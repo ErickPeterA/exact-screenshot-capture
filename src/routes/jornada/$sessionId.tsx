@@ -45,27 +45,46 @@ type State = Awaited<ReturnType<typeof getJourneyStateFn>>;
 type VisualTerritory =
   "START" | "GOVERNANCE" | "STRATEGY" | "PROCESS" | "PEOPLE" | "FINANCE" | "RESULT";
 
-// Coordenadas percentuais levantadas sobre os eixos das ruas do SVG (viewBox 1440 x 936).
+// Coordenadas percentuais levantadas sobre os eixos das ruas do Figma (frame 1440 x 760).
 // Cada destino termina na calçada/entrada, nunca no centro do prédio.
 const MAP_ENTRANCES: Record<VisualTerritory, MapPoint> = {
-  START: { x: 49.8, y: 39.2 },
-  GOVERNANCE: { x: 49.8, y: 39.2 },
-  STRATEGY: { x: 30.5, y: 51.1 },
-  PROCESS: { x: 69.8, y: 49.3 },
-  PEOPLE: { x: 66.8, y: 62.2 },
-  FINANCE: { x: 43.8, y: 64.2 },
-  RESULT: { x: 53.5, y: 68.8 },
+  START: { x: 47.9, y: 48 },
+  GOVERNANCE: { x: 47.9, y: 48 },
+  STRATEGY: { x: 35.1, y: 49.3 },
+  PROCESS: { x: 63.9, y: 55.3 },
+  PEOPLE: { x: 63.5, y: 68.4 },
+  FINANCE: { x: 37.8, y: 66.7 },
+  RESULT: { x: 56.5, y: 70.9 },
 };
 
-const ROAD_HUB: MapPoint = { x: 50.2, y: 53.3 };
+const ROAD_HUB: MapPoint = { x: 50.45, y: 56.5 };
 const ROAD_ROUTES: Record<VisualTerritory, MapPoint[]> = {
-  START: [MAP_ENTRANCES.START, { x: 49.8, y: 45.2 }, ROAD_HUB],
-  GOVERNANCE: [MAP_ENTRANCES.GOVERNANCE, { x: 49.8, y: 45.2 }, ROAD_HUB],
-  STRATEGY: [MAP_ENTRANCES.STRATEGY, { x: 37.5, y: 47.5 }, ROAD_HUB],
-  PROCESS: [MAP_ENTRANCES.PROCESS, { x: 62.2, y: 45.5 }, ROAD_HUB],
-  PEOPLE: [MAP_ENTRANCES.PEOPLE, { x: 59.5, y: 59.8 }, ROAD_HUB],
-  FINANCE: [MAP_ENTRANCES.FINANCE, { x: 47.5, y: 60.1 }, ROAD_HUB],
-  RESULT: [MAP_ENTRANCES.RESULT, { x: 50.2, y: 64.8 }, ROAD_HUB],
+  START: [MAP_ENTRANCES.START, { x: 48.2, y: 51.5 }, ROAD_HUB],
+  GOVERNANCE: [MAP_ENTRANCES.GOVERNANCE, { x: 48.2, y: 51.5 }, ROAD_HUB],
+  STRATEGY: [
+    MAP_ENTRANCES.STRATEGY,
+    { x: 38, y: 48.5 },
+    { x: 41, y: 50.5 },
+    { x: 44, y: 54.5 },
+    ROAD_HUB,
+  ],
+  PROCESS: [
+    MAP_ENTRANCES.PROCESS,
+    { x: 61, y: 54 },
+    { x: 58.5, y: 51 },
+    { x: 55, y: 51.5 },
+    { x: 52.5, y: 54.5 },
+    ROAD_HUB,
+  ],
+  PEOPLE: [
+    MAP_ENTRANCES.PEOPLE,
+    { x: 60, y: 67 },
+    { x: 57, y: 66 },
+    { x: 54.5, y: 62.5 },
+    ROAD_HUB,
+  ],
+  FINANCE: [MAP_ENTRANCES.FINANCE, { x: 41, y: 64 }, { x: 44, y: 61 }, { x: 47, y: 58 }, ROAD_HUB],
+  RESULT: [MAP_ENTRANCES.RESULT, { x: 54.5, y: 67.5 }, { x: 52.5, y: 62.5 }, ROAD_HUB],
 };
 
 const WALK_MS_PER_PERCENT = 54;

@@ -9,13 +9,13 @@ export type MapPoint = { x: number; y: number };
 export type ActorDirection = "left" | "right" | "up" | "down";
 
 const DISTRICT_POSITIONS: Record<DistrictCode, { x: number; y: number }> = {
-  START: { x: 48, y: 43 },
-  STRATEGY: { x: 27, y: 52 },
-  GOVERNANCE: { x: 48, y: 43 },
-  PROCESS: { x: 70, y: 49 },
-  PEOPLE: { x: 68, y: 65 },
-  FINANCE: { x: 37, y: 68 },
-  RESULT: { x: 50, y: 56 },
+  START: { x: 47.9, y: 48 },
+  STRATEGY: { x: 35.1, y: 49.3 },
+  GOVERNANCE: { x: 47.9, y: 48 },
+  PROCESS: { x: 63.9, y: 55.3 },
+  PEOPLE: { x: 63.5, y: 68.4 },
+  FINANCE: { x: 37.8, y: 66.7 },
+  RESULT: { x: 56.5, y: 70.9 },
 };
 
 const MAP_DISTRICTS = [
@@ -24,60 +24,66 @@ const MAP_DISTRICTS = [
     name: "Gestão e Governança",
     eyebrow: "Decisão e indicadores",
     color: "#10233f",
-    left: 41.1,
-    top: 24.1,
-    buildingLeft: 49.8,
-    buildingTop: 34,
+    left: 41.67,
+    top: 21.84,
+    width: 12.5,
+    buildingLeft: 47.88,
+    buildingTop: 39.93,
   },
   {
     code: "STRATEGY",
     name: "Estratégia",
     eyebrow: "Direção e mercado",
     color: "#1687d9",
-    left: 13.3,
-    top: 36.75,
-    buildingLeft: 26.8,
-    buildingTop: 47,
+    left: 15.92,
+    top: 35.53,
+    width: 10.8,
+    buildingLeft: 35.03,
+    buildingTop: 42.5,
   },
   {
     code: "PROCESS",
     name: "Processos",
     eyebrow: "Operação e rotina",
     color: "#f5aa16",
-    left: 71,
-    top: 36.75,
-    buildingLeft: 72.2,
-    buildingTop: 45,
+    left: 72.73,
+    top: 36.84,
+    width: 10.8,
+    buildingLeft: 63.78,
+    buildingTop: 46.64,
   },
   {
     code: "PEOPLE",
     name: "Pessoas",
     eyebrow: "Time e cultura",
     color: "#e84f8a",
-    left: 68.05,
-    top: 72.1,
-    buildingLeft: 68,
-    buildingTop: 65,
+    left: 70.92,
+    top: 70,
+    width: 10.8,
+    buildingLeft: 65.14,
+    buildingTop: 64.87,
   },
   {
     code: "FINANCE",
     name: "Financeiro",
     eyebrow: "Controle e resultado",
     color: "#20a47a",
-    left: 19.05,
-    top: 72.1,
-    buildingLeft: 37,
-    buildingTop: 68,
+    left: 20.37,
+    top: 69.74,
+    width: 10.8,
+    buildingLeft: 37.7,
+    buildingTop: 62.96,
   },
   {
     code: "RESULT",
     name: "Seu diagnóstico",
     eyebrow: "Destino final",
-    color: "#10233f",
-    left: 42.35,
-    top: 67.95,
-    buildingLeft: 53.5,
-    buildingTop: 66,
+    color: "#e53935",
+    left: 43.59,
+    top: 74.21,
+    width: 14.2,
+    buildingLeft: 56.46,
+    buildingTop: 70.2,
   },
 ] as const;
 
@@ -122,7 +128,7 @@ export function JourneyBoard({
       aria-label="Mapa da Jornada do Empreendedor"
     >
       <div
-        className="journey-figma-map relative aspect-[1440/936] max-h-full w-full max-w-[1440px] overflow-hidden"
+        className="journey-figma-map relative aspect-[1440/760] max-h-full w-full max-w-[1440px] overflow-hidden"
         style={
           {
             "--actor-desktop-x": `${resolvedActorPosition.x}%`,
@@ -137,16 +143,28 @@ export function JourneyBoard({
           } as CSSProperties
         }
       >
-        <img
-          src="/Content.svg"
-          alt="Mapa empresarial com edifícios conectados pelas ruas da Jornada do Empreendedor"
-          className="absolute inset-0 size-full select-none object-contain"
-          draggable={false}
-        />
-
-        <span className="figma-subtitle-mask" aria-hidden />
-        <span className="figma-location-mask" aria-hidden />
-        <div className="figma-current-area" aria-live="polite">
+        <h1 className="figma-map-title">Jornada do Empreendedor</h1>
+        <p className="figma-map-subtitle">
+          Explore cada edifício. Sua jornada avança por áreas e verticais.
+        </p>
+        <div className="figma-map-surface" aria-hidden>
+          <div className="figma-map-art">
+            <MapAsset src="platform.svg" className="map-platform" />
+            <MapAsset src="streets.svg" className="map-streets" />
+            <MapAsset src="strategy-building.svg" className="map-strategy" />
+            <MapAsset src="governance-building.svg" className="map-governance" />
+            <MapAsset src="processes-building.svg" className="map-processes" />
+            <MapAsset src="central-plaza.svg" className="map-plaza" />
+            <MapAsset src="finance-building.svg" className="map-finance" />
+            <MapAsset src="people-building.svg" className="map-people" />
+            <MapAsset src="tree-west.svg" className="map-tree-west" />
+            <MapAsset src="tree-north.svg" className="map-tree-north" />
+            <MapAsset src="tree-east.svg" className="map-tree-east" />
+            <MapAsset src="tree-south.svg" className="map-tree-south" />
+            <MapAsset src="destination-flag.svg" className="map-destination" />
+          </div>
+        </div>
+        <div className="figma-current-area h-[1rem]">
           <span />
           Você está em {currentDistrictName}
         </div>
@@ -260,12 +278,17 @@ function DistrictProgressCard({
 }) {
   return (
     <div
-      className={cn("figma-district-card", current && "is-current")}
+      className={cn(
+        "figma-district-card",
+        district.code === "RESULT" && "is-result",
+        current && "is-current",
+      )}
       style={
         {
           left: `${district.left}%`,
           top: `${district.top}%`,
           "--district-color": district.color,
+          "--card-width": `${district.width}%`,
         } as CSSProperties
       }
       aria-current={current ? "step" : undefined}
@@ -288,6 +311,17 @@ function DistrictProgressCard({
         />
       </div>
     </div>
+  );
+}
+
+function MapAsset({ src, className }: { src: string; className: string }) {
+  return (
+    <img
+      src={`/journey-map/${src}`}
+      alt=""
+      className={cn("figma-map-asset", className)}
+      draggable={false}
+    />
   );
 }
 

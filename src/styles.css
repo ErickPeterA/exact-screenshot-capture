@@ -239,84 +239,213 @@
 
 .journey-figma-map {
   container-type: inline-size;
+  background: #f8fafc;
 }
 
-.figma-subtitle-mask {
+.figma-map-title,
+.figma-map-subtitle {
   position: absolute;
-  z-index: 15;
-  left: 36.3%;
-  top: 4.25%;
-  width: 28.5%;
-  height: 4%;
-  background: #f8fbfe;
+  z-index: 17;
+  left: 6.944%;
+  margin: 0;
 }
 
-.figma-location-mask {
+.figma-map-title {
+  top: 6.315%;
+  color: #12233f;
+  font:
+    700 clamp(18px, 2.222cqw, 32px) / 1.2 Inter,
+    var(--font-sans);
+  letter-spacing: 0;
+}
+
+.figma-map-subtitle {
+  top: 12.105%;
+  color: #60708d;
+  font:
+    400 clamp(8px, 0.972cqw, 14px) / 1.2 Inter,
+    var(--font-sans);
+}
+
+.figma-map-surface {
   position: absolute;
-  z-index: 15;
-  right: 3.9%;
-  top: 8.55%;
-  width: 14.5%;
-  height: 3.5%;
-  background: #f8fbfe;
+  z-index: 1;
+  left: 6.944%;
+  top: 17.368%;
+  width: 86.111%;
+  height: 73.684%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #eaf4fc;
+}
+
+.figma-map-art {
+  position: absolute;
+  left: 12.097%;
+  top: 10.357%;
+  width: 75.806%;
+  height: 83.929%;
+}
+
+.figma-map-asset {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.map-platform {
+  left: 4.574%;
+  top: 7.447%;
+  width: 90.638%;
+  height: 84.418%;
+}
+.map-streets {
+  left: 13.723%;
+  top: 35.055%;
+  width: 72.766%;
+  height: 38.349%;
+}
+.map-strategy {
+  left: 20.213%;
+  top: 11.915%;
+  width: 13.723%;
+  height: 32.766%;
+}
+.map-governance {
+  left: 39.681%;
+  top: 11.277%;
+  width: 14.149%;
+  height: 25.745%;
+}
+.map-processes {
+  left: 63.83%;
+  top: 20.638%;
+  width: 14.574%;
+  height: 28.723%;
+}
+.map-plaza {
+  left: 45.106%;
+  top: 44.681%;
+  width: 11.17%;
+  height: 12.553%;
+}
+.map-finance {
+  left: 23.83%;
+  top: 48.298%;
+  width: 14.681%;
+  height: 26.17%;
+}
+.map-people {
+  left: 66.383%;
+  top: 51.915%;
+  width: 13.617%;
+  height: 25.106%;
+}
+.map-tree-west {
+  left: 14.468%;
+  top: 29.787%;
+  width: 3.83%;
+  height: 12.34%;
+}
+.map-tree-north {
+  left: 56.702%;
+  top: 20.426%;
+  width: 3.83%;
+  height: 12.34%;
+}
+.map-tree-east {
+  left: 81.915%;
+  top: 37.66%;
+  width: 3.617%;
+  height: 11.489%;
+}
+.map-tree-south {
+  left: 41.17%;
+  top: 65.319%;
+  width: 3.617%;
+  height: 12.128%;
+}
+.map-destination {
+  left: 56.809%;
+  top: 66.287%;
+  width: 6.17%;
+  height: 13.713%;
 }
 
 .figma-current-area {
   position: absolute;
-  z-index: 16;
-  right: 4.4%;
-  top: 4.65%;
+  z-index: 18;
+  right: 15%;
+  top: 11%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 15%;
-  justify-content: flex-end;
-  padding: 3px 5px;
-  background: #f8fbfe;
-  color: #142238;
-  font-size: clamp(8px, 0.9vw, 13px);
-  font-weight: 600;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 14px;
+  color: #12233f;
+  font:
+    400 clamp(8px, 0.972cqw, 14px) / 1.2 Inter,
+    var(--font-sans);
 }
 
 .figma-current-area span {
   width: clamp(6px, 0.65vw, 10px);
   aspect-ratio: 1;
   border-radius: 999px;
-  background: #1687d9;
+  background: #306285;
 }
 
 .figma-district-card {
   position: absolute;
   z-index: 16;
-  width: 10%;
+  width: var(--card-width);
   min-width: 72px;
-  padding: clamp(4px, 0.72vw, 10px);
-  border: 1px solid color-mix(in srgb, var(--district-color) 38%, transparent);
-  border-radius: clamp(6px, 0.75vw, 11px);
+  min-height: 7.3%;
+  padding: clamp(4px, 0.625cqw, 9px);
+  border: 1px solid var(--district-color);
+  border-radius: clamp(7px, 0.764cqw, 11px);
   background: rgb(255 255 255 / 96%);
-  box-shadow: 0 8px 20px rgb(16 35 63 / 8%);
+  box-shadow: 0 6px 16px rgb(22 58 100 / 13%);
 }
 
 .figma-district-card > div:first-child {
-  gap: clamp(3px, 0.45vw, 6px);
+  gap: clamp(3px, 0.35cqw, 5px);
 }
 
 .figma-district-card > div:first-child > span {
-  width: clamp(5px, 0.55vw, 8px);
-  height: clamp(5px, 0.55vw, 8px);
+  width: clamp(5px, 0.417cqw, 6px);
+  height: clamp(5px, 0.417cqw, 6px);
 }
 
 .figma-district-card p:first-child {
-  font-size: clamp(5px, 0.48vw, 7px);
+  font-size: clamp(5px, 0.486cqw, 7px);
 }
 
 .figma-district-card p:last-child {
-  font-size: clamp(7px, 0.78vw, 11px);
+  font-size: clamp(8px, 0.833cqw, 12px);
 }
 
 .figma-district-card > div:last-child {
-  margin-top: clamp(3px, 0.38vw, 5px);
-  height: clamp(2px, 0.3vw, 4px);
+  margin-top: clamp(3px, 0.347cqw, 5px);
+  height: clamp(3px, 0.278cqw, 4px);
+}
+
+.figma-district-card.is-result {
+  border-width: 2px;
+  background: #fff7f7;
+  box-shadow: 0 8px 18px rgb(180 35 24 / 20%);
+}
+
+.figma-district-card.is-result p:first-child {
+  color: #c62828;
+  font-weight: 700;
+}
+
+.figma-district-card.is-result p:last-child {
+  color: #8e1717;
+  font-size: clamp(10px, 1.042cqw, 15px);
 }
 
 .figma-building-state {

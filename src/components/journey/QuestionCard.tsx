@@ -27,7 +27,10 @@ export function QuestionCard({
   onSelect: (optionCode: string) => void;
   variant?: "default" | "board";
 }) {
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{
+    nodeCode: string;
+    optionCode: string;
+  } | null>(null);
 
   return (
     <section
@@ -76,14 +79,16 @@ export function QuestionCard({
         )}
       >
         {node.options.map((option) => {
-          const isSelected = (pending ?? selected) === option.code;
+          const pendingForCurrentQuestion =
+            pending?.nodeCode === node.code ? pending.optionCode : null;
+          const isSelected = (pendingForCurrentQuestion ?? selected) === option.code;
           return (
             <button
               key={option.code}
               type="button"
               disabled={saving}
               onClick={() => {
-                setPending(option.code);
+                setPending({ nodeCode: node.code, optionCode: option.code });
                 onSelect(option.code);
               }}
               aria-pressed={isSelected}
