@@ -9,6 +9,7 @@ import {
 import { FIRST_NODE, NODE_BY_CODE } from "@/journey/nodes";
 
 import type { PoolClient, QueryResultRow } from "pg";
+import { z } from "zod";
 
 import { query, withTransaction } from "./db.server";
 import { deliverPersistedJourneyEvent, persistJourneyEvent } from "./journey-events.server";
@@ -293,6 +294,22 @@ export async function saveAnswer(sessionId: string, nodeCode: string, optionCode
         "UPDATE journey_sessions SET current_node=NULL,status='completed',completed_at=COALESCE(completed_at,now()),last_activity_at=now() WHERE id=$1",
         [sessionId],
       );
+      if (sessionBefore.journey_invite_id) {
+        const { rows: recipientRows } = await client.query<{ email: string | null }>(
+          "SELECT contact_email AS email FROM journey_invites WHERE id=$1",
+          [sessionBefore.journey_invite_id],
+        );
+        const parsedEmail = z.string().trim().email().max(254).safeParse(recipientRows[0]?.email);
+        const recipientEmail = parsedEmail.success ? parsedEmail.data : null;
+        await client.query(
+          `INSERT INTO journey_result_deliveries
+             (session_id,recipient_email,status,next_attempt_at,last_error)
+           VALUES ($1,$2,$3,$4,$5) ON CONFLICT (session_id) DO NOTHING`,
+          recipientEmail
+            ? [sessionId, recipientEmail, "pending", new Date(), null]
+            : [sessionId, null, "failed", null, "E-mail da identificacao ausente ou invalido."],
+        );
+      }
       if (sessionBefore.journey_invite_id) {
         const { rows } = await client.query<{ id: string }>(
           "UPDATE journey_invites SET status='completed',completed_at=COALESCE(completed_at,now()) WHERE id=$1 AND status='started' RETURNING id",

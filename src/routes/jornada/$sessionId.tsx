@@ -330,7 +330,11 @@ export function JourneyExperience({
       onCompleted();
       return;
     }
-    navigate({ to: "/resultado/$sessionId", params: { sessionId } });
+    navigate({
+      to: "/resultado/$sessionId",
+      params: { sessionId },
+      search: { enviado: true },
+    });
   }
 
   const nodeCode = override ?? current?.currentNode ?? null;

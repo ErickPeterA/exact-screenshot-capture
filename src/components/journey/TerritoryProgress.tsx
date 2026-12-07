@@ -38,9 +38,7 @@ export function TerritoryProgress({ states }: { states: TerritoryState[] }) {
               aria-hidden
               className={cn(
                 "size-2.5 rounded-full",
-                t.status === "pending"
-                  ? "bg-border"
-                  : ACCENT[t.code],
+                t.status === "pending" ? "bg-border" : ACCENT[t.code],
                 t.status === "current" && "animate-glow",
               )}
             />
@@ -57,14 +55,10 @@ export function TerritoryProgress({ states }: { states: TerritoryState[] }) {
   );
 }
 
-export function buildStates(
-  visited: Set<string>,
-  current: TerritoryCode | null,
-): TerritoryState[] {
+export function buildStates(visited: Set<string>, current: TerritoryCode | null): TerritoryState[] {
   return TERRITORIES.map((t) => ({
     code: t.code,
     name: t.name,
-    status:
-      t.code === current ? "current" : visited.has(t.code) ? "done" : "pending",
+    status: t.code === current ? "current" : visited.has(t.code) ? "done" : "pending",
   }));
 }

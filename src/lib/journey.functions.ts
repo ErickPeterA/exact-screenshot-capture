@@ -210,6 +210,19 @@ export const getResultFn = createServerFn({ method: "POST" })
     return buildResult(data.sessionId);
   });
 
+export const getResultPdfViewFn = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({ sessionId: uuid, signature: z.string().min(32).max(256) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { verifyResultPdfSignature } = await import("./journey-result-email.server");
+    if (!verifyResultPdfSignature(data.sessionId, data.signature)) {
+      throw new Error("Relatorio indisponivel.");
+    }
+    const { getPersistedResult } = await import("./journey.server");
+    return getPersistedResult(data.sessionId);
+  });
+
 export const trackEventFn = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     trackingInput.extend({ sessionId: uuid.nullable().optional() }).parse(data),

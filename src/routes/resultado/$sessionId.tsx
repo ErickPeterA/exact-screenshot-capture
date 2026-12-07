@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { getResultFn, restartJourneyFn, trackEventFn } from "@/lib/journey.functions";
 
 export const Route = createFileRoute("/resultado/$sessionId")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    enviado: search["enviado"] === true || search["enviado"] === "true",
+  }),
   head: () => ({
     meta: [
       { title: "O mapa da sua empresa | VG Gestão de Resultados" },
@@ -31,6 +34,7 @@ export const Route = createFileRoute("/resultado/$sessionId")({
 
 function ResultPage() {
   const { sessionId } = Route.useParams();
+  const { enviado } = Route.useSearch();
   const navigate = useNavigate();
   const getResult = useServerFn(getResultFn);
   const track = useServerFn(trackEventFn);
@@ -42,8 +46,10 @@ function ResultPage() {
   });
 
   useEffect(() => {
-    if (query.data?.completed) void track({ data: { sessionId, eventName: "result_viewed" } });
-  }, [query.data?.completed, sessionId, track]);
+    if (query.data?.completed && !enviado) {
+      void track({ data: { sessionId, eventName: "result_viewed" } });
+    }
+  }, [enviado, query.data?.completed, sessionId, track]);
 
   const restartMutation = useMutation({
     mutationFn: () => restart({ data: { sessionId } }),
@@ -62,6 +68,16 @@ function ResultPage() {
             Continuar jornada
           </Link>
         </Button>
+      </Centered>
+    );
+  }
+
+  if (enviado) {
+    return (
+      <Centered text="Pronto! Estamos enviando seu resultado para o e-mail informado.">
+        <p className="mt-2 max-w-md text-sm text-muted-foreground">
+          O PDF pode levar alguns minutos para chegar. Confira também a caixa de spam.
+        </p>
       </Centered>
     );
   }

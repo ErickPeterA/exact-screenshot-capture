@@ -1,16 +1,25 @@
 import "./lib/error-capture";
 
+import { randomBytes, timingSafeEqual } from "node:crypto";
+
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { query } from "./lib/db.server";
 import { safeJourneyAdminNext } from "./lib/journey-admin-next";
 import { startJourneyInviteExpirationWorker } from "./lib/journey-invite-expiration.server";
 import { startJourneyEventOutboxWorker } from "./lib/journey-events.server";
+import { startJourneyResultEmailWorker } from "./lib/journey-result-email.server";
 import {
   createJourneyAdminSession,
   exchangeCrmSsoCode,
+  getJourneyAdminSessionFromToken,
+  JOURNEY_ADMIN_COOKIE,
   serializeJourneyAdminCookie,
 } from "./lib/journey-admin-auth.server";
+import {
+  createGmailAuthorizationUrl,
+  exchangeGmailAuthorizationCode,
+} from "./lib/journey-gmail-oauth.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -30,6 +39,7 @@ let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 startJourneyEventOutboxWorker();
 startJourneyInviteExpirationWorker();
+startJourneyResultEmailWorker();
 
 async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
@@ -69,10 +79,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      if (request.method === "GET" && new URL(request.url).pathname === "/auth/sso") {
+      const pathname = new URL(request.url).pathname;
+      if (request.method === "GET" && pathname === "/auth/sso") {
         return withNoIndexHeaders(await handleSsoCallback(request));
       }
-      if (request.method === "GET" && new URL(request.url).pathname === "/health") {
+      if (request.method === "GET" && pathname === "/auth/gmail") {
+        return withNoIndexHeaders(await handleGmailAuthorizationStart(request));
+      }
+      if (request.method === "GET" && pathname === "/auth/gmail/callback") {
+        return withNoIndexHeaders(await handleGmailAuthorizationCallback(request));
+      }
+      if (request.method === "GET" && pathname === "/health") {
         try {
           await query("SELECT 1");
           return withNoIndexHeaders(Response.json({ status: "ok", database: "jornada" }));
@@ -122,6 +139,97 @@ async function handleSsoCallback(request: Request) {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });
   }
+}
+
+const GMAIL_OAUTH_STATE_COOKIE = "journey_gmail_oauth_state";
+
+async function requireRawAdminRequest(request: Request) {
+  if (
+    process.env["NODE_ENV"] !== "production" &&
+    process.env["DEV_BYPASS_JOURNEY_ADMIN"] === "true"
+  )
+    return;
+  const token = readCookie(request, JOURNEY_ADMIN_COOKIE);
+  if (!(await getJourneyAdminSessionFromToken(token)))
+    throw new Error("Acesso administrativo nao autorizado.");
+}
+
+async function handleGmailAuthorizationStart(request: Request) {
+  try {
+    await requireRawAdminRequest(request);
+    const state = randomBytes(32).toString("base64url");
+    const headers = new Headers({
+      location: createGmailAuthorizationUrl(state),
+      "cache-control": "no-store",
+    });
+    headers.append("set-cookie", serializeShortCookie(GMAIL_OAUTH_STATE_COOKIE, state, 600));
+    return new Response(null, { status: 303, headers });
+  } catch (error) {
+    console.error("Could not start Gmail OAuth", error);
+    return new Response(
+      renderGmailOAuthResult(false, "Nao foi possivel iniciar a conexao com o Gmail."),
+      {
+        status: 401,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      },
+    );
+  }
+}
+
+async function handleGmailAuthorizationCallback(request: Request) {
+  const url = new URL(request.url);
+  try {
+    await requireRawAdminRequest(request);
+    const expectedState = readCookie(request, GMAIL_OAUTH_STATE_COOKIE) ?? "";
+    const receivedState = url.searchParams.get("state") ?? "";
+    if (!safeEqual(expectedState, receivedState)) throw new Error("Estado OAuth invalido.");
+    const code = url.searchParams.get("code") ?? "";
+    if (!code) throw new Error("Google nao retornou o codigo OAuth.");
+    await exchangeGmailAuthorizationCode(code);
+    const headers = new Headers({
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+    });
+    headers.append("set-cookie", serializeShortCookie(GMAIL_OAUTH_STATE_COOKIE, "", 0));
+    return new Response(
+      renderGmailOAuthResult(true, "Conta remetente da VG conectada com sucesso."),
+      { headers },
+    );
+  } catch (error) {
+    console.error("Gmail OAuth callback failed", error);
+    return new Response(
+      renderGmailOAuthResult(false, "Nao foi possivel conectar a conta remetente do Gmail."),
+      {
+        status: 400,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      },
+    );
+  }
+}
+
+function readCookie(request: Request, name: string) {
+  const prefix = `${name}=`;
+  return request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix))
+    ?.slice(prefix.length);
+}
+
+function serializeShortCookie(name: string, value: string, maxAge: number) {
+  const secure = process.env["NODE_ENV"] === "production" ? "; Secure" : "";
+  return `${name}=${value}; Path=/auth/gmail; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+function safeEqual(left: string, right: string) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+}
+
+function renderGmailOAuthResult(success: boolean, message: string) {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Gmail da Jornada</title></head><body><main><h1>${success ? "Gmail conectado" : "Conexao nao concluida"}</h1><p>${message}</p><p>Esta autorizacao pertence somente a conta remetente da VG. Os clientes da Jornada nao precisam autorizar o Google.</p></main></body></html>`;
 }
 
 function renderSsoError() {

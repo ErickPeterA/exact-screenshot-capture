@@ -14,6 +14,7 @@ import { Route as GestaoRouteImport } from './routes/gestao'
 import { Route as JTokenRouteImport } from './routes/j/$token'
 import { Route as JornadaSessionIdRouteImport } from './routes/jornada/$sessionId'
 import { Route as JornadaInicioRouteImport } from './routes/jornada/inicio'
+import { Route as RelatorioSessionIdRouteImport } from './routes/relatorio.$sessionId'
 import { Route as ResultadoSessionIdRouteImport } from './routes/resultado/$sessionId'
 import { Route as GestaoResultadosSessionIdRouteImport } from './routes/gestao_.resultados.$sessionId'
 
@@ -42,6 +43,11 @@ const JornadaInicioRoute = JornadaInicioRouteImport.update({
   path: '/jornada/inicio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RelatorioSessionIdRoute = RelatorioSessionIdRouteImport.update({
+  id: '/relatorio/$sessionId',
+  path: '/relatorio/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultadoSessionIdRoute = ResultadoSessionIdRouteImport.update({
   id: '/resultado/$sessionId',
   path: '/resultado/$sessionId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/j/$token': typeof JTokenRoute
   '/jornada/$sessionId': typeof JornadaSessionIdRoute
   '/jornada/inicio': typeof JornadaInicioRoute
+  '/relatorio/$sessionId': typeof RelatorioSessionIdRoute
   '/resultado/$sessionId': typeof ResultadoSessionIdRoute
   '/gestao/resultados/$sessionId': typeof GestaoResultadosSessionIdRoute
 }
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/j/$token': typeof JTokenRoute
   '/jornada/$sessionId': typeof JornadaSessionIdRoute
   '/jornada/inicio': typeof JornadaInicioRoute
+  '/relatorio/$sessionId': typeof RelatorioSessionIdRoute
   '/resultado/$sessionId': typeof ResultadoSessionIdRoute
   '/gestao/resultados/$sessionId': typeof GestaoResultadosSessionIdRoute
 }
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/j/$token': typeof JTokenRoute
   '/jornada/$sessionId': typeof JornadaSessionIdRoute
   '/jornada/inicio': typeof JornadaInicioRoute
+  '/relatorio/$sessionId': typeof RelatorioSessionIdRoute
   '/resultado/$sessionId': typeof ResultadoSessionIdRoute
   '/gestao_/resultados/$sessionId': typeof GestaoResultadosSessionIdRoute
 }
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/j/$token'
     | '/jornada/$sessionId'
     | '/jornada/inicio'
+    | '/relatorio/$sessionId'
     | '/resultado/$sessionId'
     | '/gestao/resultados/$sessionId'
   fileRoutesByTo: FileRoutesByTo
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/j/$token'
     | '/jornada/$sessionId'
     | '/jornada/inicio'
+    | '/relatorio/$sessionId'
     | '/resultado/$sessionId'
     | '/gestao/resultados/$sessionId'
   id:
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/j/$token'
     | '/jornada/$sessionId'
     | '/jornada/inicio'
+    | '/relatorio/$sessionId'
     | '/resultado/$sessionId'
     | '/gestao_/resultados/$sessionId'
   fileRoutesById: FileRoutesById
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   JTokenRoute: typeof JTokenRoute
   JornadaSessionIdRoute: typeof JornadaSessionIdRoute
   JornadaInicioRoute: typeof JornadaInicioRoute
+  RelatorioSessionIdRoute: typeof RelatorioSessionIdRoute
   ResultadoSessionIdRoute: typeof ResultadoSessionIdRoute
   GestaoResultadosSessionIdRoute: typeof GestaoResultadosSessionIdRoute
 }
@@ -159,6 +172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JornadaInicioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/relatorio/$sessionId': {
+      id: '/relatorio/$sessionId'
+      path: '/relatorio/$sessionId'
+      fullPath: '/relatorio/$sessionId'
+      preLoaderRoute: typeof RelatorioSessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resultado/$sessionId': {
       id: '/resultado/$sessionId'
       path: '/resultado/$sessionId'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   JTokenRoute: JTokenRoute,
   JornadaSessionIdRoute: JornadaSessionIdRoute,
   JornadaInicioRoute: JornadaInicioRoute,
+  RelatorioSessionIdRoute: RelatorioSessionIdRoute,
   ResultadoSessionIdRoute: ResultadoSessionIdRoute,
   GestaoResultadosSessionIdRoute: GestaoResultadosSessionIdRoute,
 }

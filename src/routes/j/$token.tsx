@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { JourneyExperience } from "@/routes/jornada/$sessionId";
-import { ResultReport } from "@/components/result/ResultReport";
 import {
   answerInviteQuestionFn,
   openJourneyInviteFn,
@@ -47,17 +46,7 @@ function PublicJourneyPage() {
     return <Message text="Este link de Jornada é inválido." />;
   }
   if (access.status === "completed") {
-    return (
-      <ResultReport
-        company={access.result.session.company}
-        result={access.result.result!}
-        actions={
-          <Button asChild>
-            <a href="https://vgresultados.com.br/">Conheça a VG Resultados</a>
-          </Button>
-        }
-      />
-    );
+    return <Message text="Pronto! Estamos enviando seu resultado por e-mail em formato PDF." />;
   }
   if (access.status === "revoked") {
     return <Message text="Este link de Jornada foi revogado." />;

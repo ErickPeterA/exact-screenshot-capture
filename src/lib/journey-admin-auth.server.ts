@@ -7,12 +7,14 @@ import { query } from "./db.server";
 export const JOURNEY_ADMIN_COOKIE = "journey_admin_session";
 export const JOURNEY_ADMIN_SESSION_SECONDS = 60 * 60 * 12;
 
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
 export type CrmSsoUser = {
   user_id: string;
   name: string | null;
   email: string | null;
   role: string | null;
-  permissions: unknown;
+  permissions: JsonValue;
 };
 
 export type JourneyAdminSession = Omit<CrmSsoUser, "user_id"> & {
@@ -25,8 +27,13 @@ function hashToken(token: string) {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-function normalizePermissions(value: unknown) {
-  return Array.isArray(value) || (typeof value === "object" && value !== null) ? value : [];
+function normalizePermissions(value: unknown): JsonValue {
+  if (!Array.isArray(value) && (typeof value !== "object" || value === null)) return [];
+  try {
+    return JSON.parse(JSON.stringify(value)) as JsonValue;
+  } catch {
+    return [];
+  }
 }
 
 function developmentAdminSession(): JourneyAdminSession | null {

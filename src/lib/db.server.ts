@@ -15,7 +15,7 @@ export async function query<Row extends QueryResultRow = QueryResultRow>(
   text: string,
   values: readonly unknown[] = [],
 ) {
-  return getPool().query<Row>(text, values);
+  return getPool().query<Row>(text, [...values]);
 }
 
 export async function withTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {

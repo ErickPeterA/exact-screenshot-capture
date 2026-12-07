@@ -245,8 +245,7 @@ export const SERVICES: Service[] = [
     dimension: "PROCESS",
     discoveryText: "Transformação de melhorias definidas em mudanças efetivas",
     need: "Transformar melhorias já identificadas em mudanças efetivas.",
-    interpretation:
-      "Existem melhorias reconhecidas que ainda não foram colocadas em prática.",
+    interpretation: "Existem melhorias reconhecidas que ainda não foram colocadas em prática.",
   },
   {
     code: "SRV_PRO_AUDITORIA",
@@ -290,8 +289,7 @@ export const SERVICES: Service[] = [
     code: "SRV_FIN_BPO_AVANCADO",
     name: "BPO Financeiro Avançado",
     dimension: "FINANCE",
-    discoveryText:
-      "Terceirização ampliada de contas a pagar, receber e rotinas financeiras",
+    discoveryText: "Terceirização ampliada de contas a pagar, receber e rotinas financeiras",
     need: "Terceirizar de forma ampliada as rotinas financeiras.",
     interpretation:
       "A empresa indicou intenção de delegar boa parte da operação financeira do dia a dia.",
@@ -311,6 +309,7 @@ export const SERVICE_BY_CODE: Record<string, Service> = Object.fromEntries(
   SERVICES.map((s) => [s.code, s]),
 );
 
-export const DIMENSION_BY_CODE = Object.fromEntries(
-  DIMENSIONS.map((d) => [d.code, d]),
-) as Record<DimensionCode, (typeof DIMENSIONS)[number]>;
+export const DIMENSION_BY_CODE = Object.fromEntries(DIMENSIONS.map((d) => [d.code, d])) as Record<
+  DimensionCode,
+  (typeof DIMENSIONS)[number]
+>;
