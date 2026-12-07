@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, ExternalLink, Plus, RotateCcw } from "lucide-react";
+import { Copy, ExternalLink, Mail, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -218,8 +218,8 @@ function ManagementPage() {
   });
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#d1fae5_0,_#f0fdf4_28%,_#f8fafc_68%)] pb-16">
-      <header className="sticky top-0 z-20 border-b border-emerald-100/80 bg-white/85 shadow-[0_1px_20px_rgba(6,78,59,0.06)] backdrop-blur-xl">
+    <main className="min-h-screen bg-[#F5F6FA] pb-16">
+      <header className="sticky top-0 z-20 border-b border-[#E1E4ED] bg-white/95 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
           <Link to="/" aria-label="Ir para a página inicial">
             <Wordmark />
@@ -233,14 +233,23 @@ function ManagementPage() {
             </div>
             <Button
               variant="outline"
-              className="border-emerald-200 bg-white/70 text-emerald-950 hover:bg-emerald-50"
+              className="border-[#E1E4ED] bg-white text-[#042558] hover:bg-[#EEF1F8]"
+              asChild
+            >
+              <a href="/auth/gmail">
+                <Mail /> Conectar Gmail
+              </a>
+            </Button>
+            <Button
+              variant="outline"
+              className="border-[#E1E4ED] bg-white text-[#042558] hover:bg-[#EEF1F8]"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
             >
               Sair
             </Button>
             <Button
-              className="bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/15 hover:from-emerald-800 hover:to-teal-700"
+              className="bg-[#042558] text-white shadow-sm hover:bg-[#11376C]"
               onClick={openCreate}
               disabled={createMutation.isPending}
             >
@@ -250,18 +259,16 @@ function ManagementPage() {
         </div>
       </header>
       <div className="mx-auto max-w-7xl px-6 py-9">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 px-7 py-8 text-white shadow-2xl shadow-emerald-950/20 md:px-10 md:py-10">
-          <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-lime-300/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-cyan-300/15 blur-3xl" />
+        <div className="relative overflow-hidden rounded-xl bg-[#042558] px-7 py-8 text-white shadow-sm md:px-10 md:py-10">
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-emerald-100 uppercase">
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#F3B700] uppercase">
                 Área interna
               </p>
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                 Jornada do Empreendedor
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-emerald-50/80">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
                 Acompanhe convites, acessos e resultados em um só lugar.
               </p>
             </div>
@@ -287,13 +294,13 @@ function ManagementPage() {
           <Summary label="Não iniciadas" value={counts.created} />
           <Summary label="Em andamento" value={counts.started} />
           <Summary label="Concluídas" value={counts.completed} />
-          <Summary label="Revogadas" value={counts.revoked} />
+          <Summary label="Revogadas" value={counts.revoked} tone="danger" />
         </section>
         <section
-          className="mt-8 overflow-hidden rounded-3xl border border-emerald-100 bg-white/90 shadow-xl shadow-emerald-950/8 backdrop-blur"
+          className="mt-8 overflow-hidden rounded-xl border border-[#E1E4ED] bg-white shadow-sm"
           aria-labelledby="lista-jornadas"
         >
-          <div className="flex items-center justify-between border-b border-emerald-100 bg-gradient-to-r from-emerald-50/90 to-teal-50/50 px-6 py-5">
+          <div className="flex items-center justify-between border-b border-[#E1E4ED] bg-[#EEF1F8] px-6 py-5">
             <div>
               <h2
                 id="lista-jornadas"
@@ -319,7 +326,7 @@ function ManagementPage() {
                 Crie o primeiro link para enviar a um cliente.
               </p>
               <Button
-                className="mt-5 bg-emerald-700 text-white hover:bg-emerald-800"
+                className="mt-5 bg-[#042558] text-white hover:bg-[#11376C]"
                 onClick={openCreate}
                 disabled={createMutation.isPending}
               >
@@ -359,7 +366,16 @@ function ManagementPage() {
                           {invite.contact_email ?? "—"}
                         </td>
                         <td className="px-6 py-5">
-                          <Badge variant={status.variant}>{status.label}</Badge>
+                          <Badge
+                            variant={status.variant}
+                            className={
+                              invite.status === "revoked"
+                                ? "border-red-200 bg-red-50 text-red-700"
+                                : undefined
+                            }
+                          >
+                            {status.label}
+                          </Badge>
                         </td>
                         <td className="px-6 py-5 whitespace-nowrap text-muted-foreground">
                           {formatDate(invite.expires_at)}
@@ -369,7 +385,7 @@ function ManagementPage() {
                             {invite.status === "completed" && invite.session_id && (
                               <Button
                                 size="sm"
-                                className="bg-emerald-700 text-white shadow-sm hover:bg-emerald-800"
+                                className="bg-[#042558] text-white shadow-sm hover:bg-[#11376C]"
                                 asChild
                               >
                                 <Link
@@ -491,7 +507,7 @@ function ManagementPage() {
             )}
             <Button
               type="submit"
-              className="bg-emerald-700 text-white hover:bg-emerald-800"
+              className="bg-[#042558] text-white hover:bg-[#11376C]"
               disabled={clientName.trim().length < 2 || createMutation.isPending}
             >
               {createMutation.isPending ? "Gerando…" : "Confirmar e gerar link"}
@@ -511,10 +527,7 @@ function ManagementPage() {
             <div className="grid gap-3">
               <Label htmlFor="generated-link">Link gerado</Label>
               <Input id="generated-link" readOnly value={generatedUrl} />
-              <Button
-                className="bg-gradient-to-r from-emerald-700 to-teal-600 text-white hover:from-emerald-800 hover:to-teal-700"
-                onClick={copyLink}
-              >
+              <Button className="bg-[#042558] text-white hover:bg-[#11376C]" onClick={copyLink}>
                 <Copy /> Copiar link
               </Button>
               {copyFeedback && (
@@ -530,13 +543,22 @@ function ManagementPage() {
   );
 }
 
-function Summary({ label, value }: { label: string; value: number }) {
+function Summary({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: number;
+  tone?: "default" | "danger";
+}) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-emerald-100 bg-white/95 p-5 shadow-lg shadow-emerald-950/7 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-950/10">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-lime-400" />
-      <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-emerald-100/60 transition-transform duration-300 group-hover:scale-125" />
-      <p className="relative text-sm font-medium text-emerald-900/65">{label}</p>
-      <p className="relative mt-2 font-display text-3xl font-semibold text-emerald-950">{value}</p>
+    <div className="group relative overflow-hidden rounded-xl border border-[#E1E4ED] bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5">
+      <div
+        className={`absolute inset-x-0 top-0 h-1 ${tone === "danger" ? "bg-red-600" : "bg-[#F3B700]"}`}
+      />
+      <p className="relative text-sm font-medium text-[#697086]">{label}</p>
+      <p className="relative mt-2 font-display text-3xl font-semibold text-[#042558]">{value}</p>
     </div>
   );
 }

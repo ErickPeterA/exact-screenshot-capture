@@ -11,8 +11,8 @@
  */
 
 @theme inline {
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Roboto", "Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Roboto", "Arial", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -76,64 +76,64 @@
 }
 
 :root {
-  --radius: 0.9rem;
+  --radius: 0.625rem;
 
-  --background: oklch(0.985 0.006 250);
-  --foreground: oklch(0.22 0.045 260);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.965 0.011 250);
+  --background: #f5f6fa;
+  --foreground: #172033;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.045 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.045 260);
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --popover: #ffffff;
+  --popover-foreground: #172033;
 
-  --navy: oklch(0.27 0.072 262);
-  --navy-foreground: oklch(0.985 0.006 250);
+  --navy: #042558;
+  --navy-foreground: #ffffff;
 
-  --primary: oklch(0.27 0.072 262);
-  --primary-foreground: oklch(0.985 0.006 250);
-  --secondary: oklch(0.955 0.014 250);
-  --secondary-foreground: oklch(0.27 0.072 262);
-  --muted: oklch(0.955 0.012 250);
-  --muted-foreground: oklch(0.52 0.03 258);
-  --accent: oklch(0.93 0.045 240);
-  --accent-foreground: oklch(0.27 0.072 262);
-  --destructive: oklch(0.58 0.2 25);
-  --destructive-foreground: oklch(0.985 0.006 250);
+  --primary: #042558;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f8;
+  --secondary-foreground: #042558;
+  --muted: #eef1f8;
+  --muted-foreground: #697086;
+  --accent: #fff8dc;
+  --accent-foreground: #042558;
+  --destructive: #ff5b80;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.912 0.014 252);
-  --input: oklch(0.912 0.014 252);
-  --ring: oklch(0.55 0.12 250);
+  --border: #e1e4ed;
+  --input: #e1e4ed;
+  --ring: #00a78b;
 
   /* Territórios */
-  --strategy: oklch(0.55 0.16 250);
-  --strategy-soft: oklch(0.95 0.035 250);
-  --process: oklch(0.75 0.14 85);
-  --process-soft: oklch(0.96 0.05 90);
-  --people: oklch(0.65 0.16 5);
-  --people-soft: oklch(0.96 0.03 5);
-  --finance: oklch(0.6 0.13 160);
-  --finance-soft: oklch(0.955 0.035 165);
+  --strategy: #042558;
+  --strategy-soft: #eef1f8;
+  --process: #f3b700;
+  --process-soft: #fff8dc;
+  --people: #ff5b80;
+  --people-soft: #fff0f4;
+  --finance: #00a78b;
+  --finance-soft: #edf7ed;
 
   /* Faixas de maturidade */
-  --band-strong: oklch(0.6 0.13 160);
-  --band-evolving: oklch(0.55 0.16 250);
-  --band-attention: oklch(0.72 0.14 75);
-  --band-priority: oklch(0.6 0.17 25);
+  --band-strong: #00a78b;
+  --band-evolving: #042558;
+  --band-attention: #b88700;
+  --band-priority: #ff5b80;
 
-  --shadow-soft: 0 1px 2px oklch(0.27 0.072 262 / 0.04);
-  --shadow-card: 0 4px 20px -8px oklch(0.27 0.072 262 / 0.16);
-  --shadow-lift: 0 18px 44px -20px oklch(0.27 0.072 262 / 0.32);
+  --shadow-soft: 0 1px 2px rgb(4 37 88 / 5%);
+  --shadow-card: 0 2px 8px rgb(4 37 88 / 7%);
+  --shadow-lift: 0 8px 24px rgb(4 37 88 / 12%);
 
-  --sidebar: oklch(0.27 0.072 262);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-primary: oklch(0.62 0.15 250);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.33 0.06 262);
-  --sidebar-accent-foreground: oklch(0.97 0.008 250);
-  --sidebar-border: oklch(0.36 0.05 262);
-  --sidebar-ring: oklch(0.62 0.15 250);
+  --sidebar: #042558;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #00a78b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #11376c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #284775;
+  --sidebar-ring: #f3b700;
 }
 
 .dark {
@@ -191,10 +191,7 @@
 }
 
 @utility hero-gradient {
-  background-image:
-    radial-gradient(120% 90% at 12% 0%, oklch(0.36 0.09 262) 0%, transparent 60%),
-    radial-gradient(90% 80% at 100% 10%, oklch(0.42 0.1 205 / 0.55) 0%, transparent 65%),
-    linear-gradient(160deg, var(--navy) 0%, oklch(0.22 0.06 265) 100%);
+  background-color: var(--navy);
 }
 
 @utility map-line {
@@ -1139,6 +1136,9 @@
 
   html,
   body {
+    width: 210mm;
+    margin: 0;
+    background: #ffffff;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -1147,9 +1147,106 @@
     animation: none !important;
   }
 
-  .surface-card,
-  article,
-  li {
-    break-inside: avoid;
+  .result-report {
+    width: 210mm;
+    min-height: 0;
+    padding-bottom: 12mm;
+    background: #f5f6fa;
+    font-size: 11px;
+  }
+
+  .result-report-header {
+    background: #042558 !important;
+  }
+
+  .result-report-brand {
+    padding: 8mm 10mm 4mm;
+  }
+
+  .result-report-hero {
+    padding: 3mm 10mm 12mm;
+  }
+
+  .result-report-hero h1 {
+    margin-top: 3mm;
+    font-size: 28px;
+    line-height: 1.12;
+  }
+
+  .result-report-hero > p:last-child {
+    max-width: 155mm;
+    margin-top: 3mm;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .result-report-content {
+    max-width: none;
+    padding: 0 10mm;
+  }
+
+  .result-maturity {
+    margin-top: -7mm;
+  }
+
+  .result-maturity-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3mm !important;
+  }
+
+  .result-maturity-card,
+  .result-diagnostic,
+  .result-priority-card,
+  .result-opportunity-card,
+  .result-structured-card {
+    break-inside: avoid-page;
+    box-shadow: none !important;
+  }
+
+  .result-maturity-card > div:last-child {
+    padding: 4mm;
+  }
+
+  .result-diagnostic {
+    margin-top: 6mm;
+    padding: 5mm !important;
+  }
+
+  .result-section {
+    margin-top: 8mm !important;
+  }
+
+  .result-section > h2 {
+    margin-bottom: 4mm;
+    font-size: 18px;
+    line-height: 1.25;
+    break-after: avoid-page;
+  }
+
+  .result-priority-grid,
+  .result-opportunity-grid,
+  .result-structured-grid {
+    display: block !important;
+    margin-top: 0 !important;
+  }
+
+  .result-priority-card,
+  .result-opportunity-card,
+  .result-structured-card {
+    width: 100%;
+    margin: 0 0 4mm;
+    padding: 5mm !important;
+  }
+
+  .result-priority-card h3 {
+    font-size: 15px;
+  }
+
+  .result-priority-card p,
+  .result-opportunity-card p,
+  .result-structured-card {
+    font-size: 11px;
+    line-height: 1.45;
   }
 }

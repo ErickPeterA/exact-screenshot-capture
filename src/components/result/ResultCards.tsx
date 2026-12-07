@@ -19,7 +19,7 @@ const BAND_STYLE: Record<string, string> = {
 export function MaturityCard({ dimension }: { dimension: DimensionScore }) {
   const style = DIM_STYLE[dimension.dimension];
   return (
-    <div className="surface-card overflow-hidden">
+    <div className="result-maturity-card surface-card overflow-hidden">
       <div className={cn("h-1.5 w-full", style.bar)} aria-hidden />
       <div className="p-5">
         <p className="font-display text-sm font-semibold">{dimension.name}</p>
@@ -51,7 +51,7 @@ export function PriorityCard({
   const style = DIM_STYLE[recommendation.dimension];
 
   return (
-    <article className="surface-card p-6">
+    <article className="result-priority-card surface-card p-6">
       <div className="flex items-center gap-3">
         <span
           className={cn(
@@ -88,7 +88,7 @@ export function OpportunityCard({ recommendation }: { recommendation: Recommenda
   const style = DIM_STYLE[recommendation.dimension];
 
   return (
-    <article className="rounded-xl border border-border bg-surface-2 p-5">
+    <article className="result-opportunity-card rounded-xl border border-border bg-surface-2 p-5">
       <div className="flex items-center gap-2">
         <span className={cn("size-2 rounded-full", style.bar)} aria-hidden />
         <p className="text-xs tracking-wide text-muted-foreground uppercase">
@@ -111,7 +111,7 @@ export function StructuredPointCard({
 }) {
   const style = DIM_STYLE[dimension];
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
+    <li className="result-structured-card flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
       <span className={cn("mt-1 size-2 shrink-0 rounded-full", style.bar)} aria-hidden />
       <span className="text-sm leading-relaxed">{text}</span>
     </li>

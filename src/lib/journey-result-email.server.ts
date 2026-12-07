@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { existsSync } from "node:fs";
 
 import puppeteer from "puppeteer-core";
 
@@ -44,7 +45,7 @@ async function renderResultPdf(sessionId: string) {
   );
   const signature = createResultPdfSignature(sessionId);
   const browser = await puppeteer.launch({
-    executablePath: process.env["CHROMIUM_EXECUTABLE_PATH"] ?? "/usr/bin/chromium-browser",
+    executablePath: chromiumExecutablePath(),
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
   });
@@ -71,6 +72,20 @@ async function renderResultPdf(sessionId: string) {
   } finally {
     await browser.close();
   }
+}
+
+function chromiumExecutablePath() {
+  const configured = process.env["CHROMIUM_EXECUTABLE_PATH"];
+  const candidates = [
+    configured,
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  ].filter((value): value is string => Boolean(value));
+  const found = candidates.find((candidate) => existsSync(candidate));
+  if (!found) throw new Error("Chromium nao encontrado para gerar o PDF.");
+  return found;
 }
 
 async function claimDelivery() {
@@ -161,7 +176,7 @@ async function processQueue() {
 }
 
 export function startJourneyResultEmailWorker() {
-  if (workerStarted) return;
+  if (workerStarted || process.env["DISABLE_RESULT_EMAIL_WORKER"] === "true") return;
   workerStarted = true;
   void query(
     "UPDATE journey_result_deliveries SET status='failed',next_attempt_at=now(),updated_at=now() WHERE status='processing' AND updated_at < now()-interval '15 minutes'",
